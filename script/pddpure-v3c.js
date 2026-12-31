@@ -83,7 +83,7 @@ console.log('[pddpure] v3-arg');
     keep_chat: panelBool("keep_chat", true) ? 1 : 0,
     keep_cat_tab: panelBool("keep_cat_tab", false) ? 1 : 0,
     keep_video: panelBool("keep_video", false) ? 1 : 0,
-    keep_promo: panelBool("keep_promo", false) ? 1 : 0,
+    keep_promo: panelBool("keep_promo", true) ? 1 : 0,
     clean_top_opts: cfg.top_opts,
     hide_icon_set: cfg.show_icons ? 0 : 1,
     hide_banners: panelBool("hide_banners", true) ? 1 : 0,
