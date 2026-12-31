@@ -1,2 +1,2 @@
-# 车来了第三方广告SDK (yg84.com)，策略由圈 X 资源行 force-policy=reject 指定
-host-suffix, yg84.com
+# 车来了第三方广告SDK (yg84.com)
+host-suffix, yg84.com, reject
