@@ -174,6 +174,8 @@ console.log('[pddpure] v3-arg');
     // 3. 首页核心布局与底栏/顶栏配置（同时覆盖标准版 /homepage/hub、长辈版 /homepage/hub/elder 与局部刷新 /homepage/hub/refresh）
     if (url.includes("/api/alexa/homepage/hub")) {
       const res = obj.result || obj;
+      // 临时调试日志（查清底栏结构后移除）：只记录开关值与 tab 标题/链接
+      try { console.log("[pddpure-debug] kv=" + args.keep_video + " kp=" + args.keep_promo + " resKeys=" + (res && typeof res === "object" ? Object.keys(res).join(",") : typeof res)); } catch (_) {}
       if (res && typeof res === "object") {
         // (a) 底栏精简：剔除「多多视频」「12.12点我领券」「多多买菜」等冗余项，清除大促底栏换皮与动图角标
         const allowedLinks = new Set(["index.html", "personal.html"]);
@@ -181,6 +183,7 @@ console.log('[pddpure] v3-arg');
         if (args.keep_cat_tab) allowedLinks.add("classification.html");
 
         for (const tabKey of ["bottom_tabs", "buffer_bottom_tabs"]) {
+          try { console.log("[pddpure-debug] " + tabKey + "=" + (Array.isArray(res[tabKey]) ? res[tabKey].map((t) => JSON.stringify({ title: t && t.title, name: t && t.name, subtitle: t && t.subtitle, link: t && t.link })).join(" | ") : typeof res[tabKey])); } catch (_) {}
           if (Array.isArray(res[tabKey])) {
             const nextTabs = res[tabKey]
               .filter((t) => t && (allowedLinks.has(cleanLinkPage(t.link)) || (args.keep_video && /视频|video|live_tab/i.test(JSON.stringify(t))) || (args.keep_promo && /元旦|大促|大额券|双11|双十一|双12|双十二|618|年货节|春节|中秋|国庆|情人节|开学季|清仓/.test(JSON.stringify(t)))))
@@ -193,6 +196,7 @@ console.log('[pddpure] v3-arg');
                 delete copy.corner_flag;
                 return copy;
               });
+            try { console.log("[pddpure-debug] " + tabKey + " kept=" + nextTabs.map((t) => t.title || t.name || t.link).join(",")); } catch (_) {}
             if (nextTabs.length >= 2) {
               res[tabKey] = nextTabs;
               modified = true;
@@ -470,8 +474,10 @@ console.log('[pddpure] v3-arg');
       if ("expansion" in obj) { delete obj.expansion; modified = true; }
     }
 
+    try { console.log("[pddpure-debug] modified=" + modified); } catch (_) {}
     return $done(modified ? { body: stringifySafe(obj) } : {});
-  } catch (_) {
+  } catch (e) {
+    try { console.log("[pddpure-debug] error=" + (e && e.message ? e.message : String(e))); } catch (_) {}
     return $done({});
   }
   // v5：App 内「去广告设置」页面（请求阶段本地应答，不经过拼多多服务器）
