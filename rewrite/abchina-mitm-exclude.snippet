@@ -1,0 +1,4 @@
+# 农行排除MitM：避免去开屏广告重写拦截农行网关导致“服务异常”
+hostname = -*.abchina.com.cn
+
+^https?:\/\/abchina-mitm-exclude\.invalid\/ url reject
