@@ -183,7 +183,7 @@ console.log('[pddpure] v3-arg');
         for (const tabKey of ["bottom_tabs", "buffer_bottom_tabs"]) {
           if (Array.isArray(res[tabKey])) {
             const nextTabs = res[tabKey]
-              .filter((t) => t && (allowedLinks.has(cleanLinkPage(t.link)) || (args.keep_video && (/视频/.test(String(t.title || t.name || t.tab_name || "")) || /video|live_tab/i.test(cleanLinkPage(t.link)))) || (args.keep_promo && /元旦|大促|大额券|双11|双十一|双12|双十二|618|年货节|春节|中秋|国庆|情人节|开学季|清仓/.test(String(t.title || t.name || t.tab_name || "") + String(t.sub_title || t.subtitle || "")))))
+              .filter((t) => t && (allowedLinks.has(cleanLinkPage(t.link)) || (args.keep_video && /视频|video|live_tab/i.test(JSON.stringify(t))) || (args.keep_promo && /元旦|大促|大额券|双11|双十一|双12|双十二|618|年货节|春节|中秋|国庆|情人节|开学季|清仓/.test(JSON.stringify(t)))))
               .map((t) => {
                 const copy = Object.assign({}, t);
                 copy.gif_image = "";
