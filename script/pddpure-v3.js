@@ -1,5 +1,5 @@
 // [pddpure] v2 QX版（源 Hey-sayiwanna PDDPure v15 / 模块 v19，脚本原生兼容 QX）
-// 本仓库改动：新增 keep_video 参数（Visual 面板「保留视频入口」，默认关=原行为），打开时保留底栏「多多视频」和个人中心视频图标
+// 本仓库改动：新增 keep_video 参数（Visual 面板「保留视频入口」，默认关=原行为），打开时保留底栏「多多视频」和个人中心视频图标；keep_promo 参数（Visual 面板「保留大促入口」，默认关），打开时保留底栏元旦/双11等大促 tab
 console.log('[pddpure] v3-arg');
 // PDDPure.v15.js — 拼多多去广告与底栏/首页(含长辈版)/个人中心极致精简脚本 (Hey-sayiwanna)
 // v15：拼多多 8.36 首页「百亿补贴」和「多多买菜」是并排的一张双列卡（module_order 里两项都标 double_column），
@@ -82,6 +82,7 @@ console.log('[pddpure] v3-arg');
     keep_chat: panelBool("keep_chat", true) ? 1 : 0,
     keep_cat_tab: panelBool("keep_cat_tab", false) ? 1 : 0,
     keep_video: panelBool("keep_video", false) ? 1 : 0,
+    keep_promo: panelBool("keep_promo", false) ? 1 : 0,
     clean_top_opts: cfg.top_opts,
     hide_icon_set: cfg.show_icons ? 0 : 1,
     hide_banners: panelBool("hide_banners", true) ? 1 : 0,
@@ -182,7 +183,7 @@ console.log('[pddpure] v3-arg');
         for (const tabKey of ["bottom_tabs", "buffer_bottom_tabs"]) {
           if (Array.isArray(res[tabKey])) {
             const nextTabs = res[tabKey]
-              .filter((t) => t && (allowedLinks.has(cleanLinkPage(t.link)) || (args.keep_video && (/视频/.test(String(t.title || t.name || t.tab_name || "")) || /video|live_tab/i.test(cleanLinkPage(t.link))))))
+              .filter((t) => t && (allowedLinks.has(cleanLinkPage(t.link)) || (args.keep_video && (/视频/.test(String(t.title || t.name || t.tab_name || "")) || /video|live_tab/i.test(cleanLinkPage(t.link)))) || (args.keep_promo && /元旦|大促|大额券|双11|双十一|双12|双十二|618|年货节|春节|中秋|国庆|情人节|开学季|清仓/.test(String(t.title || t.name || t.tab_name || "") + String(t.sub_title || t.subtitle || "")))))
               .map((t) => {
                 const copy = Object.assign({}, t);
                 copy.gif_image = "";
