@@ -81,7 +81,26 @@
     ["bottom_tabs", "buffer_bottom_tabs"].forEach(function (k) {
       if (Array.isArray(res[k])) {
         var before = res[k].map(function (t) { return t && t.title; }).join(",");
-        res[k] = filterTabs(res[k]);
+        if (!opt.keepVideo && k === "bottom_tabs") {
+          // replace the video tab with the category tab, keeping 5 tabs:
+          // the app seems to reject a 4-tab bar on refresh and fall back
+          var cat = null;
+          if (Array.isArray(res.buffer_bottom_tabs)) {
+            res.buffer_bottom_tabs.forEach(function (t) {
+              if (t && String(t.link || "").split("?")[0] === "classification.html") cat = t;
+            });
+          }
+          res[k] = res[k].map(function (t) {
+            var text = String((t && t.title) || "") + " " + String((t && t.link) || "");
+            if (/多多视频|live_tab|video/.test(text)) {
+              return cat ? JSON.parse(JSON.stringify(cat))
+                         : { title: "分类", link: "classification.html" };
+            }
+            return cleanTab(t);
+          });
+        } else {
+          res[k] = filterTabs(res[k]);
+        }
         DBG.push(k + " " + before + " -> " + res[k].map(function (t) { return t.title; }).join(","));
       }
     });
