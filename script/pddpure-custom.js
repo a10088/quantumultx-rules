@@ -63,15 +63,9 @@
   var PROMO_RE = /元旦|大促|大额券|双11|双十一|双12|双十二|618|年货节|春节|中秋|国庆|情人节|开学季|清仓|promotionTab/;
   function tabKeep(t) {
     if (!t || typeof t !== "object") return false;
-    var link = String(t.link || "");
-    var page = link.split("?")[0];
-    var text = String(t.title || "") + " " + String(t.subtitle || "") + " " + link;
-    if (page === "index.html" || page === "personal.html") return true;
-    if (page === "chat_list.html") return opt.keepChat;
-    if (page === "classification.html") return opt.keepCat;
-    if (/视频|live_tab|video/.test(text)) return opt.keepVideo;
-    if (PROMO_RE.test(text)) return opt.keepPromo;
-    return false;
+    if (opt.keepVideo) return true;
+    var text = String(t.title || "") + " " + String(t.link || "");
+    return !/多多视频|live_tab|video/.test(text);
   }
   function cleanTab(t) {
     ["gif", "badge", "red_spot", "corner_flag", "skin", "selected_icon_gif"].forEach(function (k) {
@@ -91,15 +85,13 @@
         DBG.push(k + " " + before + " -> " + res[k].map(function (t) { return t.title; }).join(","));
       }
     });
-    // keep both tab lists identical so the app does not discard the config
-    if (Array.isArray(res.bottom_tabs) && Array.isArray(res.buffer_bottom_tabs)) {
-      res.buffer_bottom_tabs = JSON.parse(JSON.stringify(res.bottom_tabs));
-    }
     // skins / promo dressing
-    ["bottom_skin", "selected_bottom_skin", "top_skin", "icon_set_skin", "home_screen_skin"].forEach(function (k) {
-      if (k in res) delete res[k];
-    });
-    if ("is_default_skin" in res) res.is_default_skin = true;
+    if (opt.hideBanners) {
+      ["bottom_skin", "selected_bottom_skin", "top_skin", "icon_set_skin", "home_screen_skin"].forEach(function (k) {
+        if (k in res) delete res[k];
+      });
+      if ("is_default_skin" in res) res.is_default_skin = true;
+    }
     // top category bar
     if (Array.isArray(res.all_top_opts) && opt.topOpts !== "0") {
       if (opt.topOpts === "1") {
