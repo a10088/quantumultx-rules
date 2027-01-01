@@ -91,6 +91,10 @@
         DBG.push(k + " " + before + " -> " + res[k].map(function (t) { return t.title; }).join(","));
       }
     });
+    // keep both tab lists identical so the app does not discard the config
+    if (Array.isArray(res.bottom_tabs) && Array.isArray(res.buffer_bottom_tabs)) {
+      res.buffer_bottom_tabs = JSON.parse(JSON.stringify(res.bottom_tabs));
+    }
     // skins / promo dressing
     ["bottom_skin", "selected_bottom_skin", "top_skin", "icon_set_skin", "home_screen_skin"].forEach(function (k) {
       if (k in res) delete res[k];
@@ -100,8 +104,10 @@
     if (Array.isArray(res.all_top_opts) && opt.topOpts !== "0") {
       if (opt.topOpts === "1") {
         res.all_top_opts = res.all_top_opts.filter(function (o) {
-          return o && /推荐|recommend/i.test(String(o.title || o.name || o.opt_name || ""));
+          return o && /推荐|recommend/i.test(String(o.opt_name || o.title || o.name || ""));
         });
+        if ("preload_top_tab_id_list" in res) res.preload_top_tab_id_list = [];
+        if ("top_opt_preload_num" in res) res.top_opt_preload_num = 0;
       } else {
         res.all_top_opts.forEach(function (o) {
           if (o && typeof o === "object") { delete o.icon; delete o.gif; delete o.badge; }
@@ -111,7 +117,8 @@
     // icon grid under search bar
     if (!opt.showIcons) {
       ["icon_set", "slide_icon_set", "icon_fold_zone"].forEach(function (k) {
-        if (res[k] && typeof res[k] === "object" && Array.isArray(res[k].icons)) res[k].icons = [];
+        if (Array.isArray(res[k])) res[k] = [];
+        else if (res[k] && typeof res[k] === "object" && Array.isArray(res[k].icons)) res[k].icons = [];
       });
       if (Array.isArray(res.module_order)) {
         res.module_order = res.module_order.filter(function (m) {
